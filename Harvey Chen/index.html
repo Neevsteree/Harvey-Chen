@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvey Chen Visual Archive</title>
+  <style>
+    :root {
+      --bg: #04070d;
+      --bg-soft: #0b1220;
+      --panel: rgba(8, 17, 30, 0.68);
+      --panel-strong: rgba(13, 27, 49, 0.86);
+      --line: rgba(146, 202, 255, 0.22);
+      --text: #edf7ff;
+      --muted: #9cb6cf;
+      --accent: #7ef9ff;
+      --accent-2: #ff8d5c;
+      --accent-3: #ffe66d;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(126, 249, 255, 0.16), transparent 28%),
+        radial-gradient(circle at 85% 12%, rgba(255, 141, 92, 0.18), transparent 24%),
+        radial-gradient(circle at 50% 85%, rgba(255, 230, 109, 0.12), transparent 26%),
+        linear-gradient(135deg, #020409 0%, #08111d 45%, #03070d 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20vmax;
+      pointer-events: none;
+      z-index: -2;
+      background:
+        conic-gradient(from 90deg,
+          rgba(126, 249, 255, 0.06),
+          rgba(255, 141, 92, 0.08),
+          rgba(255, 230, 109, 0.06),
+          rgba(126, 249, 255, 0.06));
+      animation: spinfield 28s linear infinite;
+      filter: blur(40px);
+    }
+
+    body::after {
+      animation-direction: reverse;
+      animation-duration: 40s;
+      opacity: 0.45;
+    }
+
+    .noise,
+    .grid,
+    .comets {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .noise {
+      opacity: 0.08;
+      mix-blend-mode: screen;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 4px 4px, 4px 4px;
+      z-index: -1;
+    }
+
+    .grid {
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(126, 249, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126, 249, 255, 0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+
+    .comets span {
+      position: absolute;
+      width: 180px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(126,249,255,0.9), rgba(255,255,255,0));
+      box-shadow: 0 0 20px rgba(126, 249, 255, 0.65);
+      opacity: 0;
+      animation: comet 10s linear infinite;
+    }
+
+    .comets span:nth-child(1) { top: 14%; left: -10%; animation-delay: 0s; }
+    .comets span:nth-child(2) { top: 32%; left: -20%; animation-delay: 2.7s; }
+    .comets span:nth-child(3) { top: 58%; left: -15%; animation-delay: 5.1s; }
+    .comets span:nth-child(4) { top: 76%; left: -25%; animation-delay: 7.4s; }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 72px;
+    }
+
+    .hero {
+      position: relative;
+      padding: clamp(40px, 8vw, 96px);
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)),
+        linear-gradient(145deg, rgba(7, 16, 32, 0.86), rgba(10, 23, 41, 0.62));
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(12px);
+      opacity: 0.75;
+      z-index: -1;
+      animation: blob 9s ease-in-out infinite;
+    }
+
+    .hero::before {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(126, 249, 255, 0.28), transparent 68%);
+      top: -90px;
+      right: -40px;
+    }
+
+    .hero::after {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(255, 141, 92, 0.22), transparent 70%);
+      bottom: -110px;
+      left: -30px;
+      animation-delay: -3s;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent));
+    }
+
+    h1 {
+      margin: 18px 0 16px;
+      max-width: 10ch;
+      font-size: clamp(3.2rem, 10vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      text-shadow: 0 6px 32px rgba(126, 249, 255, 0.18);
+    }
+
+    .hero-copy {
+      max-width: 720px;
+      font-size: clamp(1rem, 2.2vw, 1.24rem);
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .meta-chip {
+      padding: 12px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin: 44px 4px 20px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 460px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      min-height: 320px;
+      padding: 12px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      transform: translateY(40px) scale(0.94);
+      opacity: 0;
+      transition: transform 0.8s cubic-bezier(.2,.9,.15,1), opacity 0.8s ease, border-color 0.4s ease;
+      isolation: isolate;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: conic-gradient(from 180deg, rgba(126,249,255,0.2), transparent, rgba(255,141,92,0.18), transparent);
+      animation: spinfield 12s linear infinite;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: -1;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) rotate(-1deg);
+      border-color: rgba(126, 249, 255, 0.3);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .card:nth-child(3n):hover {
+      transform: translateY(-12px) rotate(1.4deg);
+    }
+
+    .card:nth-child(4n):hover {
+      transform: translateY(-14px) scale(1.02);
+    }
+
+    .card-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 296px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.01);
+      transition: transform 0.8s ease, filter 0.8s ease;
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .card:hover img {
+      transform: scale(1.1);
+      filter: saturate(1.2) contrast(1.12);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 44px 18px 18px;
+      background: linear-gradient(180deg, transparent, rgba(3, 7, 13, 0.88));
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .card-subtitle {
+      margin: 8px 0 0;
+      font-size: 0.92rem;
+      color: #d2e7f8;
+    }
+
+    .placeholder {
+      padding: 34px;
+      border: 1px dashed rgba(126, 249, 255, 0.28);
+      border-radius: 24px;
+      background: rgba(8, 17, 30, 0.6);
+      color: var(--muted);
+      line-height: 1.7;
+      box-shadow: var(--shadow);
+    }
+
+    .placeholder strong {
+      color: var(--text);
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.18), transparent 42%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      animation: pulseflash 8s ease-in-out infinite;
+    }
+
+    .ticker {
+      margin-top: 24px;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(16px);
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 28px;
+      padding: 12px 0;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.8rem;
+      color: var(--accent-3);
+    }
+
+    .ticker-track span::after {
+      content: "•";
+      margin-left: 28px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    @keyframes spinfield {
+      from { transform: rotate(0deg) scale(1); }
+      to { transform: rotate(360deg) scale(1.08); }
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-20px, 18px, 0) scale(1.05); }
+    }
+
+    @keyframes comet {
+      0% { transform: translateX(0) translateY(0) rotate(-18deg); opacity: 0; }
+      10% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(130vw) translateY(18vh) rotate(-18deg); opacity: 0; }
+    }
+
+    @keyframes blob {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(16px, -18px, 0) scale(1.12); }
+    }
+
+    @keyframes pulseflash {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 0.18; }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 20px, 1180px);
+        padding-top: 10px;
+      }
+
+      .hero {
+        border-radius: 24px;
+        padding: 28px 22px 32px;
+      }
+
+      .section-head {
+        display: block;
+      }
+
+      .section-head p {
+        margin-top: 12px;
+      }
+
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="grid"></div>
+  <div class="comets">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="flash"></div>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Visual Vault</div>
+      <h1>Harvey Chen</h1>
+      <p class="hero-copy">
+        A high-energy photo wall built to showcase Harvey Chen with oversized typography,
+        drifting light, animated cards, and a gallery that expects its images inside the local
+        <code>image</code> folder.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-chip">HTML Only</div>
+        <div class="meta-chip">Animated Gallery</div>
+        <div class="meta-chip">Reads from <code>image/...</code></div>
+      </div>
+      <div class="ticker">
+        <div class="ticker-track">
+          <span>Harvey Chen</span>
+          <span>Photo Archive</span>
+          <span>Motion Gallery</span>
+          <span>Harvey Chen</span>
+          <span>Photo Archive</span>
+          <span>Motion Gallery</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Picture Storm</h2>
+        <p>
+          Drop photos into the <code>image</code> folder, then update the filenames in the list at the bottom
+          of this file. The page animates each image into view as you scroll.
+        </p>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </main>
+
+  <script>
+    const galleryImages = [
+      { src: "image/IMG_20260323_113758.jpg", title: "Harvey Frame 01", subtitle: "Image sequence loaded from the local folder" },
+      { src: "image/IMG_20260323_113800.jpg", title: "Harvey Frame 02", subtitle: "Image sequence loaded from the local folder" },
+      { src: "image/IMG_20260323_113801.jpg", title: "Harvey Frame 03", subtitle: "Image sequence loaded from the local folder" },
+      { src: "image/IMG_20260323_113803.jpg", title: "Harvey Frame 04", subtitle: "Image sequence loaded from the local folder" },
+      { src: "image/IMG_20260323_113804.jpg", title: "Harvey Frame 05", subtitle: "Image sequence loaded from the local folder" },
+      { src: "image/IMG_20260323_113806.jpg", title: "Harvey Frame 06", subtitle: "Image sequence loaded from the local folder" },
+      { src: "image/IMG_20260323_113811.jpg", title: "Harvey Frame 07", subtitle: "Image sequence loaded from the local folder" }
+    ];
+
+    const gallery = document.getElementById("gallery");
+    let loadedCount = 0;
+
+    function makeCard(item, index) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.transitionDelay = `${index * 90}ms`;
+
+      card.innerHTML = `
+        <div class="card-frame">
+          <img src="${item.src}" alt="${item.title}">
+          <div class="card-overlay">
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-subtitle">${item.subtitle}</p>
+          </div>
+        </div>
+      `;
+
+      const img = card.querySelector("img");
+      img.addEventListener("load", () => {
+        loadedCount += 1;
+      });
+
+      img.addEventListener("error", () => {
+        card.remove();
+        if (!gallery.children.length) {
+          renderPlaceholder();
+        }
+      });
+
+      gallery.appendChild(card);
+      observer.observe(card);
+    }
+
+    function renderPlaceholder() {
+      if (document.querySelector(".placeholder")) return;
+      const box = document.createElement("div");
+      box.className = "placeholder";
+      box.innerHTML = `
+        <strong>No images are loading yet.</strong><br>
+        Add photo files to <code>image</code> and then update the <code>galleryImages</code> array near the bottom of
+        <code>index.html</code> so each <code>src</code> matches a real filename, like <code>image/photo1.jpg</code>.
+      `;
+      gallery.appendChild(box);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+
+    galleryImages.forEach(makeCard);
+
+    window.addEventListener("load", () => {
+      if (!loadedCount) {
+        setTimeout(() => {
+          if (!loadedCount && !gallery.querySelector(".card")) {
+            renderPlaceholder();
+          }
+        }, 250);
+      }
+    });
+  </script>
+</body>
+</html>
